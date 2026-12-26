@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ficha de Viaje / Grupo - YoRural Travel</title>
+  <!-- Icono y configuración para que aparezca el logo al instalar en la pantalla de inicio del iPad/iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Ficha Viaje" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="logo.png" />
+  <link id="faviconIcon" rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            yorural: {
+              green: '#16a34a',
+              greenDark: '#14532d',
+              lime: '#eab308',
+              orange: '#ea580c',
+              dark: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .yorural-gradient {
+      background: linear-gradient(120deg, #0f172a 0%, #14532d 42%, #ea580c 100%);
+    }
+    .accent-bar {
+      background: linear-gradient(90deg, #16a34a 0%, #eab308 50%, #ea580c 100%);
+    }
+    .card-glow {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-glow:hover {
+      box-shadow: 0 12px 24px -10px rgba(20, 83, 45, 0.16);
+    }
+    @media print {
+      header, .no-print, #toastContainer, #summaryCards {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra superior con la identidad cromática de Viajes YoRural Travel -->
+  <header class="yorural-gradient text-white shadow-lg sticky top-0 z-30 no-print">
+    <div class="accent-bar h-1.5 w-full"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM5 17H4a1 1 0 01-1-1V7a3 3 0 013-3h12a3 3 0 013 3v9a1 1 0 01-1 1h-1M3 11h18M7 7h3m4 0h3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+              Fichas de Viaje y Grupo YoRural Travel
+            </h1>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
+              Turismo Senior
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-emerald-100/90 mt-0.5 italic">
+            "No sueñes tu vida, vive tu sueño" · Presupuestos, alojamiento, programa y control de plazas
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles de fichas guardadas y acciones -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <select id="savedTripsSelect" class="rounded-xl bg-white/15 border border-white/25 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+          <option value="" class="text-slate-900">Cargando viajes...</option>
+        </select>
+
+        <button id="btnNewTrip" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition cursor-pointer">
+          <span>+</span>
+          <span>Nuevo viaje</span>
+        </button>
+
+        <button id="btnSaveTrip" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+          Guardar
+        </button>
+
+        <button id="btnPrint" type="button" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm border border-white/20 transition cursor-pointer">
+          Imprimir / PDF
+        </button>
+
+        <button id="btnDeleteTrip" type="button" class="px-3.5 py-2.5 rounded-xl bg-red-600/90 hover:bg-red-500 text-white font-semibold text-xs sm:text-sm shadow transition cursor-pointer" title="Eliminar ficha actual">
+          Borrar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Tarjetas de resumen rápido estilo panel YoRural -->
+    <section id="summaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm card-glow">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Viajeros del grupo</p>
+        <p id="kpiViajeros" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        <p class="text-[11px] text-emerald-700 font-semibold mt-0.5">Base de presupuesto</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm card-glow">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">PVP por persona</p>
+        <p id="kpiPVP" class="text-2xl font-extrabold text-emerald-600 mt-1">0,00 €</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Incluye margen y servicios</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm card-glow">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total estimado grupo</p>
+        <p id="kpiTotalGrupo" class="text-2xl font-extrabold text-orange-600 mt-1">0,00 €</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Cálculo automático</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm card-glow">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Plazas confirmadas</p>
+        <p id="kpiConfirmadas" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Control de grupo</p>
+      </div>
+    </section>
+
+    <!-- Cabecera de la ficha -->
+    <section class="print-card bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-glow">
+      <div class="accent-bar h-2 w-full"></div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-8 rounded-full accent-bar shrink-0"></span>
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-widest text-emerald-700">Agencia de Viajes · Turismo Senior</p>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">FICHA DE VIAJE / GRUPO</h2>
+            </div>
+          </div>
+          <span id="saveIndicator" class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 w-fit">
+            Guardado automático listo
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-5">
+            <label for="destino" class="block text-xs font-bold text-slate-700 mb-1">Destino</label>
+            <input id="destino" type="text" placeholder="Ej. Circuito Andalucía / Benidorm" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="md:col-span-3">
+            <label for="fechaInicio" class="block text-xs font-bold text-slate-700 mb-1">Fecha salida</label>
+            <input id="fechaInicio" type="date" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="md:col-span-3">
+            <label for="fechaFin" class="block text-xs font-bold text-slate-700 mb-1">Fecha regreso</label>
+            <input id="fechaFin" type="date" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="md:col-span-1">
+            <label for="numViajeros" class="block text-xs font-bold text-slate-700 mb-1">Viajeros</label>
+            <input id="numViajeros" type="number" min="1" placeholder="50" class="w-full rounded-xl border border-slate-300 bg-amber-50/60 focus:bg-white px-2.5 py-2.5 text-sm font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="md:col-span-12">
+            <label for="asociacionCabecera" class="block text-xs font-bold text-slate-700 mb-1">Asociación / Cliente</label>
+            <input id="asociacionCabecera" type="text" placeholder="Nombre de la asociación o centro senior" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloques principales en 2 columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+
+      <!-- 1. HOTELES Y ALOJAMIENTO -->
+      <section class="print-card bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-glow">
+        <div class="bg-gradient-to-r from-emerald-900 to-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider">Hoteles y Alojamiento</h3>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15">Estancia</span>
+        </div>
+        <div class="p-5 space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="sm:col-span-3">
+              <label for="hotelNombre" class="block text-xs font-bold text-slate-600 mb-1">Hotel principal</label>
+              <input id="hotelNombre" type="text" placeholder="Nombre del hotel" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="hotelEstrellas" class="block text-xs font-bold text-slate-600 mb-1">Estrellas</label>
+              <select id="hotelEstrellas" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">-</option>
+                <option value="2*">2 ★</option>
+                <option value="3*">3 ★</option>
+                <option value="4*">4 ★</option>
+                <option value="5*">5 ★</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="hotelDireccion" class="block text-xs font-bold text-slate-600 mb-1">Dirección</label>
+            <input id="hotelDireccion" type="text" placeholder="Calle, localidad, provincia" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="hotelTelEmail" class="block text-xs font-bold text-slate-600 mb-1">Teléfono / Email</label>
+              <input id="hotelTelEmail" type="text" placeholder="Ej. 965 000 000 / reservas@..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="hotelContacto" class="block text-xs font-bold text-slate-600 mb-1">Persona de contacto</label>
+              <input id="hotelContacto" type="text" placeholder="Nombre del responsable" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div>
+              <label for="regimen" class="block text-xs font-bold text-slate-600 mb-1">Régimen</label>
+              <select id="regimen" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="PC">PC (Pensión Completa)</option>
+                <option value="MP">MP (Media Pensión)</option>
+                <option value="AD">AD (Aloj. y Desayuno)</option>
+                <option value="SA">SA (Solo Alojamiento)</option>
+              </select>
+            </div>
+            <div>
+              <label for="habDobles" class="block text-xs font-bold text-slate-600 mb-1">Hab. Dobles</label>
+              <input id="habDobles" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="habIndiv" class="block text-xs font-bold text-slate-600 mb-1">Hab. Individuales</label>
+              <input id="habIndiv" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PRECIOS Y PRESUPUESTO (con cálculo automático) -->
+      <section class="print-card bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-glow">
+        <div class="bg-gradient-to-r from-orange-600 to-amber-500 text-white px-5 py-3.5 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider">Precios y Presupuesto</h3>
+          <span class="text-[11px] font-bold bg-slate-950/20 px-2.5 py-0.5 rounded-full">Cálculo automático</span>
+        </div>
+        <div class="p-4 overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[440px]">
+            <thead>
+              <tr class="text-left text-slate-600 border-b border-slate-200">
+                <th class="py-2 pr-2 font-bold">Concepto</th>
+                <th class="py-2 px-1.5 font-bold text-center">Precio p/p (€)</th>
+                <th class="py-2 px-1.5 font-bold text-center">Total Grupo (€)</th>
+                <th class="py-2 px-1.5 font-bold text-center">Señal (€)</th>
+                <th class="py-2 pl-1.5 font-bold text-center">Fecha límite</th>
+              </tr>
+            </thead>
+            <tbody id="budgetRows" class="divide-y divide-slate-100">
+              <!-- Filas generadas por JS -->
+            </tbody>
+            <tfoot>
+              <tr class="bg-amber-50 border-t-2 border-amber-300 font-extrabold text-slate-900">
+                <td class="py-3 px-2 rounded-bl-xl">PVP FINAL:</td>
+                <td id="totalPP" class="py-3 px-1.5 text-center text-emerald-700 text-base">0,00 €</td>
+                <td id="totalGrupo" class="py-3 px-1.5 text-center text-orange-700 text-base">0,00 €</td>
+                <td id="totalSenal" class="py-3 px-1.5 text-center text-slate-700">0,00 €</td>
+                <td class="py-3 pl-1.5 rounded-br-xl"></td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="text-[11px] text-slate-500 mt-2">
+            * El <strong>Total Grupo</strong> se calcula multiplicando el Precio p/p por el <strong>Nº de Viajeros</strong> de arriba (o puedes editarlo directamente).
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. PROGRAMA Y VISITAS -->
+      <section class="print-card bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-glow">
+        <div class="bg-gradient-to-r from-slate-900 to-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider">Programa y Visitas</h3>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200">Itinerario</span>
+        </div>
+        <div class="p-5 space-y-3">
+          <div>
+            <label for="dia1" class="block text-xs font-bold text-emerald-700 mb-1">Día 1</label>
+            <input id="dia1" type="text" placeholder="Salida, trayecto, llegada y alojamiento..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="dia2" class="block text-xs font-bold text-emerald-700 mb-1">Día 2</label>
+            <input id="dia2" type="text" placeholder="Excursiones y visitas..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="dia3" class="block text-xs font-bold text-emerald-700 mb-1">Día 3</label>
+            <input id="dia3" type="text" placeholder="Excursiones y visitas..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="dia4" class="block text-xs font-bold text-emerald-700 mb-1">Día 4</label>
+            <input id="dia4" type="text" placeholder="Excursiones y visitas..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="dia5" class="block text-xs font-bold text-emerald-700 mb-1">Día 5</label>
+            <input id="dia5" type="text" placeholder="Regreso al punto de origen..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+            <div class="sm:col-span-2">
+              <label for="guiaNombre" class="block text-xs font-bold text-slate-600 mb-1">Guía local / Acompañante</label>
+              <input id="guiaNombre" type="text" placeholder="Nombre del guía o acompañante" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="guiaTel" class="block text-xs font-bold text-slate-600 mb-1">Teléfono</label>
+              <input id="guiaTel" type="tel" placeholder="600 000 000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CONTROL DE PAGOS Y ASOCIACIÓN -->
+      <section class="print-card bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-glow">
+        <div class="bg-gradient-to-r from-sky-800 to-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider">Control de Pagos y Asociación</h3>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15">Seguimiento</span>
+        </div>
+        <div class="p-5 space-y-3.5">
+          <div>
+            <label for="pagoAsociacion" class="block text-xs font-bold text-slate-600 mb-1">Asociación</label>
+            <input id="pagoAsociacion" type="text" placeholder="Nombre de la asociación" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pagoContacto" class="block text-xs font-bold text-slate-600 mb-1">Persona de contacto</label>
+              <input id="pagoContacto" type="text" placeholder="Nombre y apellidos" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label for="pagoTelEmail" class="block text-xs font-bold text-slate-600 mb-1">Tlf / Email</label>
+              <input id="pagoTelEmail" type="text" placeholder="Teléfono o correo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <!-- Reunión informativa con enlace a calendario -->
+          <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+            <label for="fechaReunion" class="block text-xs font-extrabold text-amber-900 uppercase tracking-wide">
+              Fecha Reunión Informativa (aviso al móvil)
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="fechaReunion" type="datetime-local" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <button id="btnAddCal" type="button" class="no-print px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition cursor-pointer">
+                + Calendario (.ics)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="plazasReservadas" class="block text-xs font-bold text-slate-600 mb-1">Plazas reservadas</label>
+              <input id="plazasReservadas" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label for="plazasConfirmadas" class="block text-xs font-bold text-slate-600 mb-1">Plazas confirmadas</label>
+              <input id="plazasConfirmadas" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/50 px-3 py-2 text-sm font-bold text-center text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <span class="block text-xs font-bold text-slate-700 mb-2">Estado de pagos</span>
+            <div class="flex flex-wrap gap-2.5">
+              <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold cursor-pointer">
+                <input id="pagoDeposito" type="checkbox" class="w-4 h-4 rounded text-emerald-600" />
+                Depósito
+              </label>
+              <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold cursor-pointer">
+                <input id="pagoSegundo" type="checkbox" class="w-4 h-4 rounded text-emerald-600" />
+                2º Pago
+              </label>
+              <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold cursor-pointer">
+                <input id="pagoLiquidacion" type="checkbox" class="w-4 h-4 rounded text-emerald-600" />
+                Liquidación total
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 5. NOTAS ESPECIALES SENIOR -->
+    <section class="print-card bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-glow">
+      <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-600 text-slate-950 px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Notas Especiales Senior</h3>
+        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/25 text-white">Atención al grupo</span>
+      </div>
+      <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="notasAlergias" class="block text-xs font-bold text-slate-600 mb-1">Menús especiales / Alergias</label>
+          <textarea id="notasAlergias" rows="2" placeholder="Ej. 2 celíacos, 1 sin lactosa, 3 dietas blandas..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+        <div>
+          <label for="notasMovilidad" class="block text-xs font-bold text-slate-600 mb-1">Movilidad reducida / Bus adaptado</label>
+          <textarea id="notasMovilidad" rows="2" placeholder="Ej. 1 silla de ruedas plegable, asientos delanteros reservados..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+        <div class="md:col-span-2 flex flex-wrap items-center gap-4 pt-1">
+          <span class="text-xs font-bold text-slate-700">Seguro médico / Anulación senior:</span>
+          <label class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold cursor-pointer">
+            <input type="radio" name="seguroSenior" value="Sí" class="text-emerald-600" />
+            Sí
+          </label>
+          <label class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold cursor-pointer">
+            <input type="radio" name="seguroSenior" value="No" class="text-red-600" />
+            No
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'yorural_fichas_viaje_v1';
+    const BUDGET_CONCEPTS = [
+      { key: 'autobus', label: 'Autobús / Transporte' },
+      { key: 'hotel', label: 'Hotel' },
+      { key: 'guia', label: 'Guía / Excursiones' },
+      { key: 'seguro', label: 'Seguro Senior' },
+      { key: 'margen', label: 'Margen Agencia' }
+    ];
+
+    let trips = [];
+    let currentTripId = null;
+
+    function createEmptyTrip() {
+      const budget = {};
+      BUDGET_CONCEPTS.forEach(c => {
+        budget[c.key] = { pp: '', senal: '', fecha: '' };
+      });
+      return {
+        id: 'viaje-' + Date.now(),
+        destino: '',
+        fechaInicio: '',
+        fechaFin: '',
+        numViajeros: 45,
+        asociacionCabecera: '',
+        hotelNombre: '',
+        hotelEstrellas: '4*',
+        hotelDireccion: '',
+        hotelTelEmail: '',
+        hotelContacto: '',
+        regimen: 'PC',
+        habDobles: '',
+        habIndiv: '',
+        budget,
+        dia1: '',
+        dia2: '',
+        dia3: '',
+        dia4: '',
+        dia5: '',
+        guiaNombre: '',
+        guiaTel: '',
+        pagoAsociacion: '',
+        pagoContacto: '',
+        pagoTelEmail: '',
+        fechaReunion: '',
+        plazasReservadas: '',
+        plazasConfirmadas: '',
+        pagoDeposito: false,
+        pagoSegundo: false,
+        pagoLiquidacion: false,
+        notasAlergias: '',
+        notasMovilidad: '',
+        seguroSenior: 'Sí'
+      };
+    }
+
+    function createSampleTrip() {
+      const t = createEmptyTrip();
+      t.id = 'viaje-ejemplo-1';
+      t.destino = 'Costa Levante - Benidorm Senior';
+      t.fechaInicio = '2027-04-12';
+      t.fechaFin = '2027-04-16';
+      t.numViajeros = 50;
+      t.asociacionCabecera = 'Hogar del Pensionista Sol de Ribera';
+      t.hotelNombre = 'Hotel Costa Dorada';
+      t.hotelEstrellas = '4*';
+      t.regimen = 'PC';
+      t.habDobles = 22;
+      t.habIndiv = 6;
+      t.budget.autobus = { pp: 65, senal: 500, fecha: '2027-02-15' };
+      t.budget.hotel = { pp: 240, senal: 1500, fecha: '2027-03-01' };
+      t.budget.guia = { pp: 30, senal: 0, fecha: '' };
+      t.budget.seguro = { pp: 15, senal: 0, fecha: '' };
+      t.budget.margen = { pp: 35, senal: 0, fecha: '' };
+      t.dia1 = 'Salida desde origen, almuerzo en ruta y llegada al hotel.';
+      t.dia2 = 'Visita guiada al casco antiguo y tarde libre de playa.';
+      t.dia3 = 'Excursión cultural y baile senior por la noche.';
+      t.dia4 = 'Día libre o excursión opcional a Guadalest.';
+      t.dia5 = 'Desayuno y regreso al punto de origen.';
+      t.pagoAsociacion = 'Hogar del Pensionista Sol de Ribera';
+      t.plazasReservadas = 50;
+      t.plazasConfirmadas = 46;
+      t.pagoDeposito = true;
+      t.seguroSenior = 'Sí';
+      return t;
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl bg-slate-900 text-white border border-emerald-500/40 transition-all';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 300); }, 2500);
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [createSampleTrip()];
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+        const ind = document.getElementById('saveIndicator');
+        if (ind) {
+          const h = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+          ind.textContent = `Guardado ${h}`;
+        }
+      } catch (e) {}
+    }
+
+    function renderBudgetRows() {
+      const tbody = document.getElementById('budgetRows');
+      tbody.innerHTML = BUDGET_CONCEPTS.map(c => `
+        <tr>
+          <td class="py-2 pr-2 font-semibold text-slate-700">${c.label}</td>
+          <td class="py-1.5 px-1">
+            <input data-budget-key="${c.key}" data-field="pp" type="number" step="0.01" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </td>
+          <td class="py-1.5 px-1 text-center font-bold text-slate-700" data-total-grupo="${c.key}">0,00 €</td>
+          <td class="py-1.5 px-1">
+            <input data-budget-key="${c.key}" data-field="senal" type="number" step="0.01" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </td>
+          <td class="py-1.5 pl-1">
+            <input data-budget-key="${c.key}" data-field="fecha" type="date" class="w-full rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          recalcTotals();
+          collectAndSave();
+        });
+      });
+    }
+
+    function formatEur(num) {
+      return Number(num || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function recalcTotals() {
+      const viajeros = Number(document.getElementById('numViajeros').value) || 0;
+      let sumPP = 0;
+      let sumGrupo = 0;
+      let sumSenal = 0;
+
+      BUDGET_CONCEPTS.forEach(c => {
+        const ppInput = document.querySelector(`[data-budget-key="${c.key}"][data-field="pp"]`);
+        const senalInput = document.querySelector(`[data-budget-key="${c.key}"][data-field="senal"]`);
+        const pp = Number(ppInput?.value) || 0;
+        const senal = Number(senalInput?.value) || 0;
+        const grupo = pp * viajeros;
+
+        sumPP += pp;
+        sumGrupo += grupo;
+        sumSenal += senal;
+
+        const cell = document.querySelector(`[data-total-grupo="${c.key}"]`);
+        if (cell) cell.textContent = formatEur(grupo);
+      });
+
+      document.getElementById('totalPP').textContent = formatEur(sumPP);
+      document.getElementById('totalGrupo').textContent = formatEur(sumGrupo);
+      document.getElementById('totalSenal').textContent = formatEur(sumSenal);
+
+      const confirmadas = Number(document.getElementById('plazasConfirmadas')?.value) || 0;
+      const kpiViajeros = document.getElementById('kpiViajeros');
+      const kpiPVP = document.getElementById('kpiPVP');
+      const kpiTotalGrupo = document.getElementById('kpiTotalGrupo');
+      const kpiConfirmadas = document.getElementById('kpiConfirmadas');
+      if (kpiViajeros) kpiViajeros.textContent = viajeros;
+      if (kpiPVP) kpiPVP.textContent = formatEur(sumPP);
+      if (kpiTotalGrupo) kpiTotalGrupo.textContent = formatEur(sumGrupo);
+      if (kpiConfirmadas) kpiConfirmadas.textContent = confirmadas;
+    }
+
+    function renderTripsSelect() {
+      const sel = document.getElementById('savedTripsSelect');
+      sel.innerHTML = trips.map(t => {
+        const label = t.destino ? `${t.destino}` : 'Viaje sin título';
+        return `<option value="${t.id}" class="text-slate-900" ${t.id === currentTripId ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+    }
+
+    const TEXT_FIELDS = [
+      'destino','fechaInicio','fechaFin','numViajeros','asociacionCabecera',
+      'hotelNombre','hotelEstrellas','hotelDireccion','hotelTelEmail','hotelContacto',
+      'regimen','habDobles','habIndiv','dia1','dia2','dia3','dia4','dia5',
+      'guiaNombre','guiaTel','pagoAsociacion','pagoContacto','pagoTelEmail',
+      'fechaReunion','plazasReservadas','plazasConfirmadas','notasAlergias','notasMovilidad'
+    ];
+
+    function fillForm(trip) {
+      TEXT_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = trip[id] ?? '';
+      });
+      document.getElementById('pagoDeposito').checked = Boolean(trip.pagoDeposito);
+      document.getElementById('pagoSegundo').checked = Boolean(trip.pagoSegundo);
+      document.getElementById('pagoLiquidacion').checked = Boolean(trip.pagoLiquidacion);
+
+      const segVal = trip.seguroSenior || 'Sí';
+      const radio = document.querySelector(`input[name="seguroSenior"][value="${segVal}"]`);
+      if (radio) radio.checked = true;
+
+      BUDGET_CONCEPTS.forEach(c => {
+        const data = (trip.budget && trip.budget[c.key]) || { pp: '', senal: '', fecha: '' };
+        const ppEl = document.querySelector(`[data-budget-key="${c.key}"][data-field="pp"]`);
+        const snEl = document.querySelector(`[data-budget-key="${c.key}"][data-field="senal"]`);
+        const dtEl = document.querySelector(`[data-budget-key="${c.key}"][data-field="fecha"]`);
+        if (ppEl) ppEl.value = data.pp ?? '';
+        if (snEl) snEl.value = data.senal ?? '';
+        if (dtEl) dtEl.value = data.fecha ?? '';
+      });
+
+      recalcTotals();
+    }
+
+    function collectAndSave() {
+      const trip = trips.find(t => t.id === currentTripId);
+      if (!trip) return;
+      TEXT_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) trip[id] = el.value;
+      });
+      trip.pagoDeposito = document.getElementById('pagoDeposito').checked;
+      trip.pagoSegundo = document.getElementById('pagoSegundo').checked;
+      trip.pagoLiquidacion = document.getElementById('pagoLiquidacion').checked;
+      const checkedRadio = document.querySelector('input[name="seguroSenior"]:checked');
+      trip.seguroSenior = checkedRadio ? checkedRadio.value : 'Sí';
+
+      if (!trip.budget) trip.budget = {};
+      BUDGET_CONCEPTS.forEach(c => {
+        trip.budget[c.key] = {
+          pp: document.querySelector(`[data-budget-key="${c.key}"][data-field="pp"]`)?.value || '',
+          senal: document.querySelector(`[data-budget-key="${c.key}"][data-field="senal"]`)?.value || '',
+          fecha: document.querySelector(`[data-budget-key="${c.key}"][data-field="fecha"]`)?.value || ''
+        };
+      });
+      saveStorage();
+      renderTripsSelect();
+    }
+
+    function downloadReunionIcs() {
+      const dtStr = document.getElementById('fechaReunion').value;
+      if (!dtStr) {
+        showToast('Indica primero la fecha y hora de la reunión informativa');
+        return;
+      }
+      const start = new Date(dtStr);
+      const end = new Date(start.getTime() + 60 * 60 * 1000);
+      const pad = n => String(n).padStart(2, '0');
+      const fmt = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+      const dest = document.getElementById('destino').value || 'Viaje en grupo';
+      const asoc = document.getElementById('pagoAsociacion').value || document.getElementById('asociacionCabecera').value || '';
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//YoRural Travel//Ficha Viaje//ES',
+        'BEGIN:VEVENT',
+        `DTSTART:${fmt(start)}`,
+        `DTEND:${fmt(end)}`,
+        `SUMMARY:Reunión Informativa: ${dest}`,
+        `DESCRIPTION:Asociación: ${asoc}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT30M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:Reunión informativa ${dest}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'reunion-informativa-yorural.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Cita descargada para añadir al calendario del móvil');
+    }
+
+    function init() {
+      renderBudgetRows();
+      trips = loadStorage();
+      currentTripId = trips[0].id;
+      renderTripsSelect();
+      fillForm(trips[0]);
+
+      TEXT_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          if (id === 'numViajeros') recalcTotals();
+          collectAndSave();
+        });
+      });
+
+      ['pagoDeposito','pagoSegundo','pagoLiquidacion'].forEach(id => {
+        document.getElementById(id).addEventListener('change', collectAndSave);
+      });
+      document.querySelectorAll('input[name="seguroSenior"]').forEach(r => {
+        r.addEventListener('change', collectAndSave);
+      });
+
+      document.getElementById('savedTripsSelect').addEventListener('change', e => {
+        currentTripId = e.target.value;
+        const found = trips.find(t => t.id === currentTripId);
+        if (found) fillForm(found);
+      });
+
+      document.getElementById('btnNewTrip').addEventListener('click', () => {
+        const nt = createEmptyTrip();
+        trips.unshift(nt);
+        currentTripId = nt.id;
+        saveStorage();
+        renderTripsSelect();
+        fillForm(nt);
+        showToast('Nueva ficha de viaje creada');
+      });
+
+      document.getElementById('btnSaveTrip').addEventListener('click', () => {
+        collectAndSave();
+        showToast('Ficha guardada correctamente');
+      });
+
+      document.getElementById('btnDeleteTrip').addEventListener('click', () => {
+        if (trips.length === 1) {
+          trips[0] = createEmptyTrip();
+          currentTripId = trips[0].id;
+        } else {
+          trips = trips.filter(t => t.id !== currentTripId);
+          currentTripId = trips[0].id;
+        }
+        saveStorage();
+        renderTripsSelect();
+        fillForm(trips[0]);
+        showToast('Ficha eliminada');
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+      document.getElementById('btnAddCal').addEventListener('click', downloadReunionIcs);
+    }
+
+    function applyAppIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.45, '#15803d');
+        grad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 180, 180);
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(138, 42, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 7;
+        ctx.lineJoin = 'round';
+        ctx.strokeRect(36, 54, 108, 66);
+
+        ctx.fillStyle = '#ea580c';
+        ctx.fillRect(42, 60, 96, 32);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(62, 128, 11, 0, Math.PI * 2);
+        ctx.arc(118, 128, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 20px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('FICHA VIAJE', 90, 162);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const touchIcon = document.getElementById('appleTouchIcon');
+        const favIcon = document.getElementById('faviconIcon');
+        if (touchIcon) touchIcon.href = dataUrl;
+        if (favIcon) favIcon.href = dataUrl;
+      } catch (e) {}
+    }
+
+    applyAppIcon();
+    init();
+  </script>
+</body>
+</html>
